@@ -131,16 +131,24 @@ class ECUCalculateSeedkey {
   }) async {
     try {
       keyOutput.clear();
-
+      final seedHex = seed
+          .map((b) => b.toRadixString(16).padLeft(2, '0').toUpperCase())
+          .join();
+      print("🔑 calculateSeedkey index=${index.name} seed=$seedHex");
       switch (index) {
         case SeedKeyIndexType.koelAutoBs4:
           final hash = getHash(seed, "KOEL_AUTO_BS4");
           keyOutput.addAll(hash.sublist(0, 8));
           break;
-
-        case SeedKeyIndexType.koelCpcb4MidHpEcu:
-          final hash = getHash(seed, "KOEL_CPCB4_MID_HP_ECU");
-          keyOutput.addAll(hash.sublist(0, 8));
+        case SeedKeyIndexType.koelCpcb4LowHpEcu:
+          final hash = getHash(seed, "KOEL_CPCB4_LOW_HP_ECU");
+          final int lengthToCopy = seed.length < 8 ? seed.length : 8;
+          keyOutput
+            ..clear()
+            ..addAll(hash.sublist(0, lengthToCopy));
+          print(
+            "✅ Algo KOEL_CPCB4_LOW_HP_ECU: Copied $lengthToCopy bytes from hash.",
+          );
           break;
 
         case SeedKeyIndexType.koelCpcb4HighHpEcu:
@@ -148,19 +156,24 @@ class ECUCalculateSeedkey {
           int len = seed.length < 8 ? seed.length : 8;
           keyOutput.addAll(hash.sublist(0, len));
           break;
-        case SeedKeyIndexType.koelCpcb4LowHpEcu:
-          // 1. Get the RIPEMD160 hash using the Low HP salt
-          final hash = getHash(seed, "KOEL_CPCB4_LOW_HP_ECU");
+        // case SeedKeyIndexType.koelCpcb4LowHpEcu:
+        //   // 1. Get the RIPEMD160 hash using the Low HP salt
+        //   final hash = getHash(seed, "KOEL_CPCB4_LOW_HP_ECU");
 
-          // 2. Exact C# logic: If seed length < 8, use seed length; else use 8.
-          int lengthToCopy = seed.length < 8 ? seed.length : 8;
+        //   // 2. Exact C# logic: If seed length < 8, use seed length; else use 8.
+        //   int lengthToCopy = seed.length < 8 ? seed.length : 8;
 
-          // 3. Clear and add exactly the required number of bytes
-          keyOutput.addAll(hash.sublist(0, lengthToCopy));
+        //   // 3. Clear and add exactly the required number of bytes
+        //   keyOutput.addAll(hash.sublist(0, lengthToCopy));
 
-          print(
-            "✅ Algo KOEL_CPCB4_LOW_HP_ECU: Copied $lengthToCopy bytes from hash.",
-          );
+        //   print(
+        //     "✅ Algo KOEL_CPCB4_LOW_HP_ECU: Copied $lengthToCopy bytes from hash.",
+        //   );
+        //   break;
+
+        case SeedKeyIndexType.koelCpcb4MidHpEcu:
+          final hash = getHash(seed, "KOEL_CPCB4_MID_HP_ECU");
+          keyOutput.addAll(hash.sublist(0, 8));
           break;
 
         case SeedKeyIndexType.koelNiraSeedkeyalgo:
